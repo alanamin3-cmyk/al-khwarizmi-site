@@ -434,13 +434,20 @@
       line-height: 1.25;
     }
 
-    .job-detail ul {
+    .job-detail :is(ul, ol) {
       margin: 0;
       padding-left: 18px;
       color: var(--slate);
       font-size: 14px;
       line-height: 1.7;
     }
+
+    .job-text { overflow-wrap: anywhere; }
+    .job-text > * { margin-block: 0; }
+    .job-text > * + * { margin-block-start: .55em; }
+    .job-text :is(ul, ol) { padding-inline-start: 1.8em; }
+    .job-text ul { list-style: disc outside; }
+    .job-text ol { list-style: decimal outside; }
 
     .job-side {
       border-left: 1px solid var(--line);
@@ -1085,6 +1092,6 @@
   </main>
 
   <script src="careers-positions.js?v=6"></script>
-  <script src="careers.js?v=job-profile-20261202"></script>
+  <script src="careers.js?v=job-lists-20261202"></script>
 </body>
 </html>
