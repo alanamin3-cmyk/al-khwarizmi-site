@@ -203,10 +203,6 @@
             <div class="side-value">${escapeHtml(position.posted || "Open")}</div>
           </div>
           <div>
-            <div class="side-label">Application email</div>
-            <div class="side-value">${escapeHtml(getApplyEmail(position))}</div>
-          </div>
-          <div>
             <div class="side-label">Shareable post link</div>
             <div class="profile-link">${escapeHtml(postUrl)}</div>
           </div>
