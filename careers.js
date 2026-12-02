@@ -23,6 +23,41 @@
       return items.map((item) => `<li>${escapeHtml(item)}</li>`).join("");
     }
 
+    const marker = /^\s*(?:([*•●◦▪‣–-])|(\d{1,6})[.)])(?:\s+|$)/;
+    function readJobLine(line) {
+        const match = marker.exec(line);
+        const style = match ? (match[2] ? 'number' : 'bullet') : undefined;
+        return { style, number: Number(match?.[2] ?? 1), text: line.slice(match?.[0].length ?? 0) };
+    }
+    function jobTextBlocks(value, plainStyle) {
+        const blocks = [];
+        let previous;
+        for (const line of (Array.isArray(value) ? value.join('\n') : value).split(/\r\n?|\n/)) {
+            if (!line.trim()) {
+                previous = undefined;
+                continue;
+            }
+            const item = readJobLine(line);
+            if (!item.text.trim())
+                continue;
+            const style = item.style ?? plainStyle;
+            if (!previous || previous.style !== style) {
+                previous = { style, start: item.number, lines: [] };
+                blocks.push(previous);
+            }
+            previous.lines.push(item.text.trim());
+        }
+        return blocks;
+    }
+
+    function renderJobText(value, plainStyle) {
+      return jobTextBlocks(value, plainStyle).map(({style, start, lines}) => {
+        if (style === "paragraph") return "<p>" + lines.map(escapeHtml).join("<br>") + "</p>";
+        const items = renderList(lines);
+        return style === "number" ? '<ol start="' + start + '">' + items + '</ol>' : '<ul>' + items + '</ul>';
+      }).join("");
+    }
+
     function renderPartnerLogo(position, className = "job-partner-logo") {
       if (!position.partnerLogo) return "";
 
@@ -140,7 +175,7 @@
           <button class="job-main" type="button" data-open-position="${index}" aria-describedby="summary-${escapeHtml(slug)}">
             <div class="job-kicker">${escapeHtml(position.department || "Open Position")}</div>
             <h3>${escapeHtml(position.title)}</h3>
-            <p class="job-summary" id="summary-${escapeHtml(slug)}">${escapeHtml(position.summary || "")}</p>
+            <div class="job-summary job-text" id="summary-${escapeHtml(slug)}">${renderJobText(position.summary || "", "paragraph")}</div>
             <div class="job-meta" aria-label="Position details">
               <span class="job-pill">${escapeHtml(position.location || "Iraqi Kurdistan")}</span>
               <span class="job-pill">${escapeHtml(position.type || "Full-time")}</span>
@@ -178,7 +213,7 @@
       const postUrl = getPositionUrl(position);
       profileBody.innerHTML = `
         <div>
-          <p class="profile-summary">${escapeHtml(position.summary || "")}</p>
+          <div class="profile-summary job-text">${renderJobText(position.summary || "", "paragraph")}</div>
           <div class="job-meta" aria-label="Position details">
             <span class="job-pill">${escapeHtml(position.location || "Iraqi Kurdistan")}</span>
             <span class="job-pill">${escapeHtml(position.type || "Full-time")}</span>
@@ -187,11 +222,11 @@
           <div class="job-detail-grid">
             <div class="job-detail">
               <h4>Responsibilities</h4>
-              <ul>${renderList(position.responsibilities || [])}</ul>
+              <div class="job-text">${renderJobText(position.responsibilities || [], "bullet")}</div>
             </div>
             <div class="job-detail">
               <h4>Requirements</h4>
-              <ul>${renderList(position.requirements || [])}</ul>
+              <div class="job-text">${renderJobText(position.requirements || [], "bullet")}</div>
             </div>
             ${renderApplicationInstructions(position)}
           </div>
